@@ -1,0 +1,49 @@
+import matplotlib.pyplot as plt
+import sklearn_crfsuite
+
+data = [
+    [('John','NAME'),('Samsung','PRODUCT'),('ORD123','ORDER'),('damaged','ISSUE')],
+    [('Ravi','NAME'),('iPhone','PRODUCT'),('ORD456','ORDER'),('battery','ISSUE')],
+    [('Priya','NAME'),('Dell','PRODUCT'),('ORD789','ORDER'),('delivery','ISSUE')]
+]
+
+def f(s):
+    return [{'word': w, 'lower': w.lower()} for w, l in s]
+
+X = [f(s) for s in data]
+y = [[l for w, l in s] for s in data]
+
+m = sklearn_crfsuite.CRF(
+    algorithm='lbfgs',
+    max_iterations=100
+)
+
+m.fit(X, y)
+
+test = [
+    ('Anu','O'),
+    ('Apple','O'),
+    ('MacBook','O'),
+    ('ORD999','O'),
+    ('screen','O')
+]
+
+p = m.predict([f(test)])[0]
+
+print("Predicted Entities:")
+for w, l in zip(test, p):
+    print(w, "->", l)
+
+labels = ['NAME','PRODUCT','ORDER','ISSUE']
+counts = [
+    sum(x == 'NAME' for x in p),
+    sum(x == 'PRODUCT' for x in p),
+    sum(x == 'ORDER' for x in p),
+    sum(x == 'ISSUE' for x in p)
+]
+
+plt.bar(labels, counts)
+plt.xlabel("Entity")
+plt.ylabel("Count")
+plt.title("Named Entity Recognition")
+plt.show()
